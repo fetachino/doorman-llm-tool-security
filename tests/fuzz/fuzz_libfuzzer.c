@@ -12,10 +12,16 @@
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
-    /* bounded input keeps individual cases fast */
-    size_t len = size > 8192 ? 8192 : size;
+    /* The library API takes NUL-terminated strings; copy into a bounded
+     * buffer so the contract is respected for any fuzzer input. */
+    char buf[8192];
+    size_t len = size > sizeof(buf) - 1 ? sizeof(buf) - 1 : size;
     dm_engine *e;
     dm_result r;
+
+    memcpy(buf, data, len);
+    buf[len] = 0;
+    if (memchr(buf, 0, len) != NULL) return 0; /* embedded NUL is invalid input */
 
     e = dm_engine_create();
     if (e == NULL) return 0;
@@ -24,13 +30,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
         "\"tools\":[{\"name\":\"filesystem.read_file\",\"args\":"
         "{\"path\":{\"type\":\"string\",\"required\":true}}}]}");
 
-    if (memchr(data, 0, len) == NULL && (len == 0 || data[len] == 0)) {
-        /* NUL-terminated inputs follow the API contract */
-        (void)dm_engine_decide_json(e, (const char *)data, len, &r);
-    }
+    (void)dm_engine_decide_json(e, buf, len, &r);
 
     /* policy loading must never fail open */
-    if (dm_engine_load_policy_json(e, (const char *)data) < 0) {
+    if (dm_engine_load_policy_json(e, buf) < 0) {
         int rc = dm_engine_decide_json(e, "{\"protocol_version\":1,"
             "\"request_id\":\"x\",\"tool\":\"t\"}", 56, &r);
         if (rc != 2 || r.decision != DM_DECISION_ERROR) abort();

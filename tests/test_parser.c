@@ -165,7 +165,9 @@ DMTEST_TEST(parse_rejects_size_depth_nul_utf8)
     memset(big, 'x', sizeof(big));
     big[0] = '{';
     big[sizeof(big) - 1] = '}';
-    DMTEST_CHECK_EQ_INT(parse(e, big, &req, &doc), DM_REASON_ERR_SIZE);
+    /* oversized input is checked before parsing; no NUL terminator needed */
+    DMTEST_CHECK_EQ_INT(dm_parse_request(e, big, sizeof(big), &req, &doc),
+                        DM_REASON_ERR_SIZE);
 
     for (i = 0; i < sizeof(deep) - 1; i++) deep[i] = '[';
     deep[sizeof(deep) - 1] = '\0';

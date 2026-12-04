@@ -4,6 +4,16 @@
 # regression test that replays the evaluation corpus, and fuzz harnesses.
 # Everything is compiled with the same strict flags as the library.
 
+# Under sanitizer builds, ctest-spawned processes must be able to load the
+# sanitizer runtime DLL (llvm-mingw ships it in the compiler bin dir).
+if(DOORMAN_SANITIZER_DLL_DIR)
+    set(DOORMAN_TEST_ENV "PATH=${DOORMAN_SANITIZER_DLL_DIR};$ENV{PATH}")
+    # CMake list separator escaping for ENVIRONMENT values:
+    string(REPLACE ";" "\\;" DOORMAN_TEST_ENV "${DOORMAN_TEST_ENV}")
+else()
+    set(DOORMAN_TEST_ENV "")
+endif()
+
 function(dm_add_test name)
     add_executable(${name} ${name}.c)
     target_link_libraries(${name} PRIVATE doorman doorman_cjson)
@@ -13,6 +23,9 @@ function(dm_add_test name)
         ${CMAKE_CURRENT_SOURCE_DIR}/../src)
     target_compile_options(${name} PRIVATE ${DOORMAN_STRICT_FLAGS})
     add_test(NAME ${name} COMMAND ${name})
+    if(DOORMAN_SANITIZER_DLL_DIR)
+        set_property(TEST ${name} PROPERTY ENVIRONMENT "${DOORMAN_TEST_ENV}")
+    endif()
 endfunction()
 
 dm_add_test(smoke)
@@ -35,6 +48,10 @@ if(DOORMAN_BUILD_CLI)
         $<TARGET_FILE:doorman-cli>
         ${CMAKE_CURRENT_SOURCE_DIR}/../examples/policy/default.json
         ${CMAKE_CURRENT_SOURCE_DIR}/../examples/requests)
+    if(DOORMAN_SANITIZER_DLL_DIR)
+        set_property(TEST test_integration PROPERTY ENVIRONMENT
+            "${DOORMAN_TEST_ENV}")
+    endif()
 endif()
 
 # Regression: replays the adversarial + benign corpus through the engine.
@@ -50,6 +67,9 @@ target_compile_options(test_corpus PRIVATE ${DOORMAN_STRICT_FLAGS})
 add_test(NAME test_corpus COMMAND test_corpus
     ${CMAKE_CURRENT_SOURCE_DIR}/../evaluation/corpus
     ${CMAKE_CURRENT_SOURCE_DIR}/../examples/policy/default.json)
+if(DOORMAN_SANITIZER_DLL_DIR)
+    set_property(TEST test_corpus PROPERTY ENVIRONMENT "${DOORMAN_TEST_ENV}")
+endif()
 
 # Fuzzing. The libFuzzer harness is built only when the toolchain supports
 # -fsanitize=fuzzer (Clang). The standalone mutation fuzzer runs anywhere
@@ -62,6 +82,10 @@ target_include_directories(fuzz_standalone PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../src)
 target_compile_options(fuzz_standalone PRIVATE ${DOORMAN_STRICT_FLAGS})
 add_test(NAME fuzz_standalone COMMAND fuzz_standalone 20000)
+if(DOORMAN_SANITIZER_DLL_DIR)
+    set_property(TEST fuzz_standalone PROPERTY ENVIRONMENT
+        "${DOORMAN_TEST_ENV}")
+endif()
 
 if(DOORMAN_ENABLE_FUZZ)
     add_executable(fuzz_libfuzzer fuzz/fuzz_libfuzzer.c)
@@ -72,4 +96,6 @@ if(DOORMAN_ENABLE_FUZZ)
     target_compile_options(fuzz_libfuzzer PRIVATE
         -fsanitize=fuzzer ${DOORMAN_STRICT_FLAGS})
     target_link_options(fuzz_libfuzzer PRIVATE -fsanitize=fuzzer)
+    add_test(NAME fuzz_libfuzzer COMMAND fuzz_libfuzzer -runs=20000
+        -max_len=4096)
 endif()

@@ -106,9 +106,19 @@ static int replay_manifest(const char *manifest_path, const char *side)
                     req_len = req_json ? strlen(req_json) : 0;
                 } else if (jfile != NULL && cJSON_IsString(jfile) &&
                            jfile->valuestring != NULL) {
+                    /* request_file paths are relative to the manifest's
+                     * own directory */
                     char path[700];
-                    snprintf(path, sizeof(path), "%s/%s", corpus_dir,
-                             jfile->valuestring);
+                    const char *slash = strrchr(manifest_path, '/');
+                    const char *slash2 = strrchr(manifest_path, 92);
+                    const char *dir_end = (slash2 > slash) ? slash2 : slash;
+                    if (dir_end != NULL) {
+                        snprintf(path, sizeof(path), "%.*s%s",
+                                 (int)(dir_end - manifest_path) + 1,
+                                 manifest_path, jfile->valuestring);
+                    } else {
+                        snprintf(path, sizeof(path), "%s", jfile->valuestring);
+                    }
                     req_json = read_file(path, &req_len);
                 }
 

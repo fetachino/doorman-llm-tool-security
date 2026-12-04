@@ -8,6 +8,9 @@ set(CMAKE_C_EXTENSIONS OFF)
 option(DOORMAN_BUILD_TESTS "Build the test suite" ON)
 option(DOORMAN_BUILD_CLI "Build the doorman CLI application" ON)
 option(DOORMAN_ENABLE_ASAN "Build with AddressSanitizer/UBSanitizer" OFF)
+# Directory holding the sanitizer runtime DLL (llvm-mingw layout); needed
+# so that ctest-spawned processes can load the runtime on Windows.
+set(DOORMAN_SANITIZER_DLL_DIR "" CACHE PATH "Path to sanitizer runtime DLLs")
 option(DOORMAN_ENABLE_FUZZ "Build the fuzzing harness (requires Clang + libFuzzer)" OFF)
 option(DOORMAN_WERROR "Treat compiler warnings as errors" ON)
 

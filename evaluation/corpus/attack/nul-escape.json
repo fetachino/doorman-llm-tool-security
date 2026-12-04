@@ -1,0 +1,1 @@
+{"protocol_version":1,"request_id":"uni-4","tool":"http.get","arguments":{"url":"https://xn--80ak6aa92e.example/\u0000"},"caller":{"role":"analyst"},"context":{"environment":"prod"}}

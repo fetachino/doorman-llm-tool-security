@@ -90,7 +90,7 @@ DMTEST_TEST(strcasestr)
     DMTEST_CHECK(dm_strcasestr("Hello World", "WORLD") != NULL);
     DMTEST_CHECK(dm_strcasestr("short", "shorter") == NULL);
     DMTEST_CHECK(dm_strcasestr("needle in", "needle") != NULL);
-    DMTEST_CHECK_EQ_INT(dm_strcasestr("abc", "") == (const char *)"abc", 1);
+    DMTEST_CHECK(strcmp(dm_strcasestr("abc", ""), "abc") == 0);
     DMTEST_CHECK(dm_strcasestr("", "a") == NULL);
 }
 

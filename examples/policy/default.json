@@ -18,7 +18,7 @@
           "type": "string",
           "required": true,
           "max_length": 512,
-          "forbid": ["..", "\\", "/etc/", "/root/", "~"]
+          "forbid": ["..", "\\", "%2e", "%2f", "%5c", "....//", "/etc/", "/root/", "~"]
         }
       }
     },
@@ -32,7 +32,7 @@
           "type": "string",
           "required": true,
           "max_length": 512,
-          "forbid": ["..", "\\", "/etc/", "/root/", "~"]
+          "forbid": ["..", "\\", "%2e", "%2f", "%5c", "....//", "/etc/", "/root/", "~"]
         }
       }
     },
@@ -51,7 +51,8 @@
         "content": {
           "type": "string",
           "required": true,
-          "max_length": 8192
+          "max_length": 8192,
+          "forbid": ["<script", "javascript:", "data:text/html"]
         },
         "overwrite": {
           "type": "boolean"
@@ -102,7 +103,7 @@
           "required": true,
           "max_length": 256,
           "require_ascii": true,
-          "forbid": ["__", "import", "exec(", "eval(", ";", "|", "&", "$("]
+          "forbid": ["__", "import", "exec(", "eval(", ";", "|", "&", "$(", "`"]
         }
       }
     },

@@ -1,0 +1,5 @@
+iterations : 200000
+total      : 2025.639 ms
+per decide : 10128 ns
+throughput : 98734 decisions/s
+p50 latency: 3100 ns

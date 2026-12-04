@@ -87,6 +87,32 @@ static void usage(FILE *f)
 /* File helpers                                                        */
 /* ------------------------------------------------------------------ */
 
+/* Join a manifest-relative file reference with the manifest directory. */
+static void resolve_manifest_path(const char *manifest, const char *ref,
+                                  char *out, size_t out_size)
+{
+    const char *slash;
+    size_t dirlen;
+
+    if (ref[0] == '/' || ref[0] == 92) {
+        snprintf(out, out_size, "%s", ref);
+        return;
+    }
+    slash = strrchr(manifest, '/');
+    if (slash == NULL) slash = strrchr(manifest, 92);
+    dirlen = slash ? (size_t)(slash - manifest) + 1 : 0;
+    if (dirlen == 0) {
+        snprintf(out, out_size, "%s", ref);
+        return;
+    }
+    if (dirlen + strlen(ref) + 1 > out_size) {
+        out[0] = 0;
+        return;
+    }
+    memcpy(out, manifest, dirlen);
+    snprintf(out + dirlen, out_size - dirlen, "%s", ref);
+}
+
 static char *read_file(const char *path, size_t *out_len)
 {
     FILE *f;
@@ -446,8 +472,11 @@ static int cmd_eval(int argc, char **argv)
                     c.request_json = cJSON_PrintUnformatted(req);
                     c.request_len = c.request_json ? strlen(c.request_json) : 0;
                 } else if (cJSON_IsString(req_file) && req_file->valuestring) {
-                    c.request_json = read_file(req_file->valuestring,
-                                               &c.request_len);
+                    /* request_file paths are relative to the manifest */
+                    char resolved[1024];
+                    resolve_manifest_path(manifest, req_file->valuestring,
+                                          resolved, sizeof(resolved));
+                    c.request_json = read_file(resolved, &c.request_len);
                 }
                 if (c.request_json == NULL) {
                     fprintf(stderr, "case %s: missing request\n", c.id);
@@ -657,7 +686,11 @@ static int cmd_bench(int argc, char **argv)
             return 2;
         }
     }
-    cli_time_now_ns(&end);
+    if (cli_time_now_ns(&end) != 0 || end <= start) {
+        fprintf(stderr, "clock unavailable; bench aborted\n");
+        dm_engine_destroy(engine);
+        return 2;
+    }
     {
         double total_ns = (double)(end - start);
         printf("iterations : %lld\n", iterations);

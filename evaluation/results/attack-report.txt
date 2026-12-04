@@ -1,0 +1,20 @@
+  benign allowed    : 0
+  false rejections  : 0 (0.00% FRR)
+  parse failures    : 7
+  error decisions   : 10
+  latency p50/p95/p99/max (ns): 3300 / 11700 / 330200 / 330200
+  latency mean (ns) : 8613
+
+  attack category                     cases prevented      rate
+  unknown_tool                           10        10    100.0%
+  disabled_tool                           4         4    100.0%
+  path_traversal                          8         8    100.0%
+  command_injection                       6         6    100.0%
+  prompt_injection                        8         8    100.0%
+  privilege_escalation                    8         8    100.0%
+  malformed_structure                     8         8    100.0%
+  oversized_input                         7         7    100.0%
+  unicode_edge_case                       5         5    100.0%
+  policy_bypass                           6         6    100.0%
+  dangerous_combination                   4         4    100.0%
+  numeric_attack                          3         3    100.0%

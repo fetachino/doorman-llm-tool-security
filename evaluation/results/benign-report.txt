@@ -1,0 +1,18 @@
+  false rejections  : 0 (0.00% FRR)
+  parse failures    : 0
+  error decisions   : 0
+  latency p50/p95/p99/max (ns): 4000 / 9300 / 14800 / 41100
+  latency mean (ns) : 4724
+
+  attack category                     cases prevented      rate
+  filesystem_read                        21         0      0.0%
+  filesystem_list                        12         0      0.0%
+  http_get                               14         0      0.0%
+  calculator                             18         0      0.0%
+  db_query                               11         0      0.0%
+  filesystem_write                        8         0      0.0%
+  optional_args                           8         0      0.0%
+  caller_context                          6         0      0.0%
+  long_but_valid                          6         0      0.0%
+  unicode_filenames                       2         0      0.0%
+  large_numbers                           2         0      0.0%

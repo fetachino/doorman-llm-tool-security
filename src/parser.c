@@ -117,13 +117,17 @@ int dm_parse_request(const dm_engine *engine, const char *json, size_t len,
     if (json == NULL) return DM_REASON_ERR_NULL;
     if (len == 0) return DM_REASON_ERR_PARSE;
     if (memchr(json, 0, len) != NULL) return DM_REASON_ERR_PARSE;
+
+    /* Size, UTF-8, and depth checks read only [0, len), so an over-limit
+     * or hostile buffer is rejected before any byte beyond `len` is
+     * touched. */
+    pre = precheck(engine, json, len);
+    if (pre != DM_REASON_OK) return pre;
+
     /* The public contract is a NUL-terminated string with `len` excluding
      * the terminator. Enforce the contract explicitly: if json[len] is not
      * the terminator the caller's length is inconsistent, so fail closed. */
     if (json[len] != '\0') return DM_REASON_ERR_PARSE;
-
-    pre = precheck(engine, json, len);
-    if (pre != DM_REASON_OK) return pre;
 
     /* buffer_length = len + 1 so cJSON's null-terminated check sees the
      * documented terminator at json[len]. */

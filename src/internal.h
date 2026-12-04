@@ -13,7 +13,7 @@
 #include <stdio.h>
 
 /* Structured argument constraints supported by the schema validator. */
-#define DM_MAX_FORBID_SUBSTRINGS 8
+#define DM_MAX_FORBID_SUBSTRINGS 12
 
 typedef enum dm_argtype {
     DM_ARG_STRING = 0,

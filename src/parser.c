@@ -84,6 +84,12 @@ static int precheck(const dm_engine *engine, const char *json, size_t len)
     if (!dm_utf8_valid((const unsigned char *)json, len))
         return DM_REASON_ERR_UTF8;
 
+    /* \u0000 escapes decode to a NUL that would silently truncate
+     * identifier strings inside cJSON's string storage. Fail closed on
+     * any occurrence; a legitimate request never carries raw NULs. */
+    if (dm_strcasestr(json, "\\u0000") != NULL)
+        return DM_REASON_ERR_MALFORMED;
+
     for (i = 0; i < len; i++) {
         unsigned char c = (unsigned char)json[i];
         if (c == '{' || c == '[') {

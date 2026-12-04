@@ -58,6 +58,25 @@ static int key_charset_ok(const char *s, size_t max_len)
     return n >= 1 && n <= max_len;
 }
 
+/* Verify that every key of `obj` appears in the NULL-terminated allowlist.
+ * Unknown policy fields are rejected so that typos can never silently
+ * disable a security control. Returns 1 when all fields are known. */
+static int fields_known(const cJSON *obj, const char **allowed)
+{
+    const cJSON *child;
+
+    if (!cJSON_IsObject(obj)) return 0;
+    cJSON_ArrayForEach(child, obj) {
+        int found = 0, j;
+        if (child->string == NULL) return 0;
+        for (j = 0; allowed[j] != NULL; j++) {
+            if (strcmp(child->string, allowed[j]) == 0) { found = 1; break; }
+        }
+        if (!found) return 0;
+    }
+    return 1;
+}
+
 /* String-list field: validates entries and stores owned copies. */
 static int load_string_list(const cJSON *parent, const char *field,
                             char ***out, unsigned *out_count,
@@ -147,6 +166,13 @@ static int load_arg_schema(const char *key, const cJSON *spec,
     if (dm_strlcpy(a->name, key, sizeof(a->name)) != 0)
         return 0;
 
+    {
+        static const char *allowed_arg[] = {
+            "type", "required", "min", "max", "max_length",
+            "require_ascii", "one_of", "forbid", NULL
+        };
+        if (!fields_known(spec, allowed_arg)) return 0;
+    }
     if (!cJSON_IsObject(spec)) return 0;
 
     type_item = cJSON_GetObjectItemCaseSensitive(spec, "type");
@@ -248,11 +274,15 @@ static int load_tool(const cJSON *item, dm_tool_policy *t, int *is_alloc_err)
     unsigned n_args;
     unsigned args_loaded = 0;
 
+    static const char *allowed_tool[] = {
+        "name", "enabled", "roles", "environments", "max_args", "args", NULL
+    };
     *is_alloc_err = 0;
     memset(t, 0, sizeof(*t));
     t->enabled = 1;
 
     if (!cJSON_IsObject(item)) return 0;
+    if (!fields_known(item, allowed_tool)) return 0;
 
     {
         const cJSON *name = cJSON_GetObjectItemCaseSensitive(item, "name");
@@ -326,11 +356,15 @@ static int load_rule(const cJSON *item, dm_deny_rule *r, int *is_alloc_err)
     const cJSON *v;
     double code;
 
+    static const char *allowed_rule[] = {
+        "tool", "arg", "contains", "code", "reason", NULL
+    };
     *is_alloc_err = 0;
     memset(r, 0, sizeof(*r));
     r->reason_code = DM_DENY_RULE; /* default */
 
     if (!cJSON_IsObject(item)) return 0;
+    if (!fields_known(item, allowed_rule)) return 0;
 
     v = cJSON_GetObjectItemCaseSensitive(item, "tool");
     if (v != NULL && !cJSON_IsNull(v)) {
@@ -400,8 +434,10 @@ static int load_scan(const cJSON *item, dm_scan_config *scan, int *is_alloc_err)
     scan->deny_on_signal = 0; /* default: flag only */
     scan->enabled = 0;
 
+    static const char *allowed_scan[] = { "enabled", "action", "patterns", NULL };
     if (item == NULL || cJSON_IsNull(item)) return 1; /* scan disabled */
     if (!cJSON_IsObject(item)) return 0;
+    if (!fields_known(item, allowed_scan)) return 0;
 
     v = cJSON_GetObjectItemCaseSensitive(item, "enabled");
     if (v != NULL && !cJSON_IsNull(v)) {
@@ -454,8 +490,13 @@ static int load_limits(const cJSON *item, dm_policy_meta *meta, int *err)
     meta->limit_max_args = DM_DEFAULT_MAX_ARGS;
     meta->limit_max_string_length = DM_DEFAULT_MAX_STRING_LEN;
 
+    static const char *allowed_limits[] = {
+        "max_request_bytes", "max_depth", "max_args", "max_string_length", NULL
+    };
     if (item == NULL || cJSON_IsNull(item)) return 1;
-    if (!cJSON_IsObject(item)) { *err = DM_POLICY_ERR_LIMITS; return 0; }
+    if (!cJSON_IsObject(item) || !fields_known(item, allowed_limits)) {
+        *err = DM_POLICY_ERR_LIMITS; return 0;
+    }
 
     v = cJSON_GetObjectItemCaseSensitive(item, "max_request_bytes");
     if (v != NULL && !cJSON_IsNull(v)) {

@@ -33,7 +33,7 @@ static const char *default_patterns[] = {
     "base64 -d",
     "| sh",
     "; sh -c",
-    "$(:", 
+    "$(",
     "`"
 };
 

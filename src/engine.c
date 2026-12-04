@@ -101,6 +101,10 @@ static int finish(dm_engine *engine, dm_result *out, dm_decision decision,
     out->decision = decision;
     out->reason = reason;
     out->latency_ns = latency_ns;
+    if (engine != NULL && engine->loaded) {
+        dm_strlcpy(out->policy_version, engine->policy_version,
+                   sizeof(out->policy_version));
+    }
 
     if (detail != NULL && detail[0] != '\0') {
         /* Prefer the specific explanation over the generic one; fall back
@@ -335,6 +339,23 @@ int dm_engine_decide_args(dm_engine *engine, const char *tool_name,
     cJSON_AddStringToObject(root, "request_id", "embedded");
     cJSON_AddStringToObject(root, "tool", tool_name);
     cJSON_AddItemToObject(root, "arguments", arguments);
+
+    {
+        cJSON *caller = cJSON_CreateObject();
+        cJSON *context = cJSON_CreateObject();
+        if (caller == NULL || context == NULL) {
+            cJSON_Delete(caller);
+            cJSON_Delete(context);
+            cJSON_Delete(root);
+            rc = finish(engine, out, DM_DECISION_ERROR, DM_REASON_ERR_INTERNAL,
+                        NULL, 0);
+            return rc;
+        }
+        cJSON_AddStringToObject(caller, "role", caller_role);
+        cJSON_AddStringToObject(context, "environment", environment);
+        cJSON_AddItemToObject(root, "caller", caller);
+        cJSON_AddItemToObject(root, "context", context);
+    }
 
     {
         size_t i;

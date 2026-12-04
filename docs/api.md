@@ -21,8 +21,15 @@ fails validation leaves the previous one in place. An engine with **no**
 policy loaded rejects every request (`DM_DECISION_ERROR`) — the fail-closed
 default.
 
-Use one engine per thread. Do not share a single engine instance across
-threads without your own synchronization.
+A single engine may be shared across threads. Decisions, policy reloads,
+policy metadata reads, and audit writes are serialized internally, and a
+reload swaps the policy atomically: a decision never observes a partially
+loaded policy or a version/decision mismatch. Each caller still owns its
+`dm_result` storage; do not share one result object between threads.
+
+Separate engines are independent. The serialized lock bounds throughput of
+one engine (≈192k decisions/s on the reference machine); use one engine per
+worker when you need to scale across cores.
 
 ## Deciding requests
 
@@ -77,23 +84,39 @@ has typed values, serialize them or extend the parser deliberately.
 ## Audit
 
 ```c
-/* file sink: one JSON line per decision, flushed per event */
+/* file sink: one record per decision, flushed per event */
 dm_engine_set_audit_file(engine, "audit.jsonl");
+
+/* select JSONL (default), RFC 4180 CSV, or ArcSight CEF */
+dm_engine_set_audit_format(engine, DM_AUDIT_FORMAT_CSV);
 
 /* or in-process sink */
 dm_engine_set_audit_callback(engine, my_callback, my_user_data);
 
 /* or render yourself */
 char line[1024];
-dm_audit_render(&result, line, sizeof(line));
+dm_audit_render(&result, line, sizeof(line));          /* JSONL */
+dm_audit_render_format(&result, DM_AUDIT_FORMAT_CEF,   /* any format */
+                       line, sizeof(line));
 ```
 
 Event fields: `ts_ms`, `event` (`"tool_call_decision"`), `decision`,
 `reason`, `reason_text`, `request_id`, `tool`, `policy_version`,
-`latency_ns`, `input_bytes`, `scan_signal`. Exactly one sink may be active;
-attaching a new file sink closes the previous one. Audit rendering failure
-never changes a decision (the event is dropped rather than crashing the
-host).
+`latency_ns`, `input_bytes`, `scan_signal`.
+
+- **JSONL** emits those fields as one JSON object plus `\n`.
+- **CSV** emits the RFC 4180 row
+  `ts_ms,event,decision,reason,reason_text,request_id,tool,policy_version,latency_ns,input_bytes,scan_signal`
+  with doubled quotes, quoted fields when needed, and CRLF terminators.
+- **CEF** emits `CEF:0|Doorman|doorman|1.0.0|tool_call_decision|...|...`
+  with escaped extension values and `externalId` set to the request id.
+
+The format can be changed at runtime; the setter validates the enum and
+returns `-1` for an unknown value. Exactly one sink may be active; attaching
+a new file sink closes the previous one. Audit rendering failure never
+changes a decision (the event is dropped rather than crashing the host).
+Audit writes are serialized with decisions, so concurrent callers produce
+whole records, not interleaved bytes.
 
 ## Memory ownership
 

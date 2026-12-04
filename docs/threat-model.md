@@ -90,19 +90,27 @@ host resources (giant or pathological requests).
   every role, no `forbid` on URLs) grants access; Doorman enforces
   configuration, it does not review it.
 - **Side channels and timing attacks** on the host are out of scope.
-- **Concurrency.** One engine instance is intended for one thread; sharing
-  an engine across threads without external locking is undefined.
+- **Concurrency is safe, not unlimited.** A single engine serializes
+  decisions, reloads, policy metadata reads, and audit writes; this keeps
+  every decision consistent with exactly one policy version but caps
+  throughput at that serialized lock. Separate engines scale independently.
+  Concurrent use of the caller-owned `dm_result` from several threads is
+  still undefined (each decision must have its own result storage).
 
 ## Limitations on measurement
 
 - Attack cases are structured requests, not live red-team sessions against
   a model; "attack prevented" means the decision layer rejected the
-  request, not that a model never produced it.
-- The content scan's pattern list is illustrative; absent semantics-safe
-  argument analysis, novel injection phrasings will not match it. The
-  measured prevention rate for the `prompt_injection` category reflects the
-  denied-by-rule/scan cases in the corpus, and must not be read as
-  "injection is solved."
-- Sanitizer runs cover Windows (llvm-mingw clang + ASan/UBSan) in addition
-  to the default MinGW-w64 GCC build; other platforms are covered by the
-  same code but were not independently verified in CI.
+  request, not that a model never produced it. The checked-in corpus is a
+  deterministic regression suite; seeded randomized corpora exercise the
+  same classes with generated variations, but neither enumerates unknown
+  attacks.
+- The content scan normalizes common evasions but its pattern list remains
+  illustrative; absent semantics-safe argument analysis, novel injection
+  phrasings will not match it. The measured prevention rate for the
+  `prompt_injection` category reflects the denied-by-rule/scan cases in the
+  corpus, and must not be read as "injection is solved."
+- Sanitizer validation covers Windows with llvm-mingw clang
+  (ASan/UBSan) and Linux CI with clang (ASan/UBSan). Other platforms use the
+  same code but are not independently verified. The configure step probes
+  the runtime and fails with a clear message when the toolchain lacks it.

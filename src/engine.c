@@ -71,6 +71,12 @@ dm_engine *dm_engine_create(void)
     dm_engine *e = (dm_engine *)dm_calloc(1, sizeof(dm_engine));
 
     if (e == NULL) return NULL;
+    e->lock = dm_mutex_create();
+    if (e->lock == NULL) {
+        dm_free(e);
+        return NULL;
+    }
+    e->audit_format = DM_AUDIT_FORMAT_JSONL;
     e->loaded = 0;
     return e;
 }
@@ -78,8 +84,14 @@ dm_engine *dm_engine_create(void)
 void dm_engine_destroy(dm_engine *engine)
 {
     if (engine == NULL) return;
+    dm_mutex_lock(engine->lock);
     dm_policy_clear(engine);
-    if (engine->audit_file != NULL) fclose(engine->audit_file);
+    if (engine->audit_file != NULL) {
+        fclose(engine->audit_file);
+        engine->audit_file = NULL;
+    }
+    dm_mutex_unlock(engine->lock);
+    dm_mutex_destroy(engine->lock);
     dm_free(engine);
 }
 
@@ -186,8 +198,8 @@ static int rules_match(dm_engine *e, const char *tool, const cJSON *arguments)
     return -1;
 }
 
-int dm_engine_decide_json(dm_engine *engine, const char *request_json,
-                          size_t len, dm_result *out)
+static int decide_json_locked(dm_engine *engine, const char *request_json,
+                              size_t len, dm_result *out)
 {
     dm_request req;
     cJSON *doc = NULL;
@@ -309,7 +321,22 @@ done:
     return rc;
 }
 
-int dm_engine_decide_args(dm_engine *engine, const char *tool_name,
+int dm_engine_decide_json(dm_engine *engine, const char *request_json,
+                          size_t len, dm_result *out)
+{
+    int rc;
+
+    if (engine == NULL || out == NULL) {
+        if (out != NULL) dm_result_init(out);
+        return 2;
+    }
+    dm_mutex_lock(engine->lock);
+    rc = decide_json_locked(engine, request_json, len, out);
+    dm_mutex_unlock(engine->lock);
+    return rc;
+}
+
+static int decide_args_locked(dm_engine *engine, const char *tool_name,
                           const char *caller_role, const char *environment,
                           const dm_arg *args, size_t n_args, dm_result *out)
 {
@@ -378,5 +405,22 @@ int dm_engine_decide_args(dm_engine *engine, const char *tool_name,
 
     rc = dm_engine_decide_json(engine, json, strlen(json), out);
     free(json);
+    return rc;
+}
+
+int dm_engine_decide_args(dm_engine *engine, const char *tool_name,
+                          const char *caller_role, const char *environment,
+                          const dm_arg *args, size_t n_args, dm_result *out)
+{
+    int rc;
+
+    if (engine == NULL || out == NULL) {
+        if (out != NULL) dm_result_init(out);
+        return 2;
+    }
+    dm_mutex_lock(engine->lock);
+    rc = decide_args_locked(engine, tool_name, caller_role, environment,
+                            args, n_args, out);
+    dm_mutex_unlock(engine->lock);
     return rc;
 }

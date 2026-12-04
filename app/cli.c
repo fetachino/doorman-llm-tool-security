@@ -2,6 +2,7 @@
  *
  * Commands:
  *   doorman check <request.json> --policy <policy.json> [--audit <file>]
+ *                 [--audit-format jsonl|csv|cef]
  *   doorman policy-validate <policy.json>
  *   doorman eval <corpus.jsonl> --policy <p> --out <results.jsonl> [--summary <s.json>]
  *   doorman bench --policy <p> [--iterations N]
@@ -74,7 +75,8 @@ static void usage(FILE *f)
     fprintf(f,
         "Doorman " DOORMAN_VERSION_STRING " - LLM tool-call policy engine\n\n"
         "Usage:\n"
-        "  doorman check <request.json> --policy <policy.json> [--audit <audit.jsonl>]\n"
+        "  doorman check <request.json> --policy <policy.json> [--audit <file>]\n"
+        "                 [--audit-format jsonl|csv|cef]\n"
         "  doorman policy-validate <policy.json>\n"
         "  doorman eval <manifest.jsonl> --policy <policy.json> --out <results.jsonl>\n"
         "               [--summary <summary.json>]\n"
@@ -185,6 +187,7 @@ static void print_result(const dm_result *r)
 static int cmd_check(int argc, char **argv)
 {
     const char *req_path = NULL, *policy_path = NULL, *audit_path = NULL;
+    dm_audit_format audit_format = DM_AUDIT_FORMAT_JSONL;
     char *req_json = NULL;
     size_t req_len = 0;
     dm_engine *engine = NULL;
@@ -196,6 +199,15 @@ static int cmd_check(int argc, char **argv)
             policy_path = argv[++i];
         } else if (strcmp(argv[i], "--audit") == 0 && i + 1 < argc) {
             audit_path = argv[++i];
+        } else if (strcmp(argv[i], "--audit-format") == 0 && i + 1 < argc) {
+            const char *fmt = argv[++i];
+            if (strcmp(fmt, "jsonl") == 0) audit_format = DM_AUDIT_FORMAT_JSONL;
+            else if (strcmp(fmt, "csv") == 0) audit_format = DM_AUDIT_FORMAT_CSV;
+            else if (strcmp(fmt, "cef") == 0) audit_format = DM_AUDIT_FORMAT_CEF;
+            else {
+                fprintf(stderr, "invalid --audit-format: %s\n", fmt);
+                return 2;
+            }
         } else if (argv[i][0] != '-') {
             req_path = argv[i];
         } else {
@@ -222,6 +234,11 @@ static int cmd_check(int argc, char **argv)
     if (audit_path != NULL) {
         if (dm_engine_set_audit_file(engine, audit_path) != 0) {
             fprintf(stderr, "cannot open audit file: %s\n", audit_path);
+            dm_engine_destroy(engine);
+            return 2;
+        }
+        if (dm_engine_set_audit_format(engine, audit_format) != 0) {
+            fprintf(stderr, "invalid audit format\n");
             dm_engine_destroy(engine);
             return 2;
         }

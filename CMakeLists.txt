@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.16)
 project(doorman VERSION 1.0.0 LANGUAGES C)
 
+find_package(Threads REQUIRED)
+
+include(CheckCSourceCompiles)
+include(CMakePushCheckState)
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -23,14 +28,63 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         list(APPEND DOORMAN_STRICT_FLAGS -Werror)
     endif()
     if(DOORMAN_ENABLE_ASAN)
-        list(APPEND DOORMAN_STRICT_FLAGS -fsanitize=address,undefined -fno-omit-frame-pointer)
-        link_libraries(-fsanitize=address,undefined)
+        set(DOORMAN_SAN_FLAGS -fsanitize=address,undefined -fno-omit-frame-pointer)
+        set(DOORMAN_SAN_LINK_FLAGS -fsanitize=address,undefined)
+        list(APPEND DOORMAN_STRICT_FLAGS ${DOORMAN_SAN_FLAGS})
+        link_libraries(${DOORMAN_SAN_LINK_FLAGS})
     endif()
 elseif(MSVC)
     set(DOORMAN_STRICT_FLAGS /W4)
     if(DOORMAN_WERROR)
         list(APPEND DOORMAN_STRICT_FLAGS /WX)
     endif()
+    if(DOORMAN_ENABLE_ASAN)
+        set(DOORMAN_SAN_FLAGS /fsanitize=address)
+        set(DOORMAN_SAN_LINK_FLAGS /fsanitize=address)
+        list(APPEND DOORMAN_STRICT_FLAGS ${DOORMAN_SAN_FLAGS})
+        link_libraries(${DOORMAN_SAN_LINK_FLAGS})
+    endif()
+endif()
+
+# Sanitizer support is probed with the actual compiler and runtime instead of
+# being assumed from the compiler name. GCC on Windows (WinLibs) builds fine
+# but ships no libasan/libubsan, so the probe fails there and the configure
+# step reports the available alternatives instead of a broken build.
+if(DOORMAN_ENABLE_ASAN)
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_FLAGS "${DOORMAN_SAN_FLAGS}")
+    set(CMAKE_REQUIRED_LINK_OPTIONS "${DOORMAN_SAN_LINK_FLAGS}")
+    check_c_source_compiles("int main(void) { return 0; }"
+                            DOORMAN_SANITIZER_AVAILABLE)
+    cmake_pop_check_state()
+    if(NOT DOORMAN_SANITIZER_AVAILABLE)
+        message(FATAL_ERROR
+            "DOORMAN_ENABLE_ASAN=ON but the selected compiler cannot link "
+            "the sanitizer runtime. Use Clang/llvm-mingw (Linux/macOS or "
+            "llvm-mingw on Windows) or MSVC with /fsanitize=address. "
+            "WinLibs GCC lacks libasan/libubsan. See README build section.")
+    endif()
+endif()
+
+# libFuzzer detection drives the target, not a manual compile line. When the
+# toolchain lacks -fsanitize=fuzzer (for example llvm-mingw on Windows), the
+# harness is built with its portable deterministic driver instead.
+if(DOORMAN_ENABLE_FUZZ AND NOT MSVC)
+    # Always re-probe so a cached result from an earlier compiler choice
+    # cannot pin the fallback driver in place.
+    unset(DOORMAN_HAVE_LIBFUZZER CACHE)
+    cmake_push_check_state(RESET)
+    set(CMAKE_REQUIRED_FLAGS "-fsanitize=fuzzer")
+    set(CMAKE_REQUIRED_LINK_OPTIONS "-fsanitize=fuzzer")
+    check_c_source_compiles(
+        "int LLVMFuzzerTestOneInput(const unsigned char *d, unsigned long n) { (void)d; (void)n; return 0; }"
+        DOORMAN_HAVE_LIBFUZZER)
+    cmake_pop_check_state()
+endif()
+if(DOORMAN_ENABLE_FUZZ AND NOT DOORMAN_HAVE_LIBFUZZER)
+    message(STATUS
+        "libFuzzer runtime unavailable; building the portable replay/mutation "
+        "driver for the fuzz harness")
 endif()
 
 # ---- Third party: cJSON (vendored, MIT) ------------------------------
@@ -57,7 +111,7 @@ target_include_directories(doorman
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party
             ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
-target_link_libraries(doorman PRIVATE doorman_cjson)
+target_link_libraries(doorman PRIVATE doorman_cjson Threads::Threads)
 set_target_properties(doorman PROPERTIES
     C_STANDARD 11
     PUBLIC_HEADER include/doorman/doorman.h

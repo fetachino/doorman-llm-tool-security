@@ -19,9 +19,11 @@
  *      in; engine-owned strings are valid until the engine is freed; result
  *      structs are plain fixed-size values owned by the caller.
  *
- * The library is single-threaded by design: one engine instance per thread.
- * The core does not allocate on behalf of the caller beyond the engine
- * internals and (optionally) audit file buffering.
+ * One engine instance is safe to share across threads: decisions, policy
+ * reloads, metadata reads, and audit writes are serialized internally and a
+ * reload swaps the policy atomically. Each thread must pass its own
+ * dm_result storage. The core does not allocate on behalf of the caller
+ * beyond the engine internals and (optionally) audit file buffering.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -210,10 +212,17 @@ int dm_engine_decide_args(dm_engine *engine, const char *tool_name,
 /* Audit                                                              */
 /* ------------------------------------------------------------------ */
 
-/* Audit sinks record one JSON line per decision. Exactly one sink may be
- * attached per engine; attaching a new one closes the old file sink. */
+/* Audit sinks record one line per decision in a selectable wire format.
+ * Exactly one sink may be attached per engine; attaching a new one closes
+ * the old file sink. The default format is JSONL for compatibility. */
 
-typedef void (*dm_audit_fn)(const dm_result *result, const char *json_line,
+typedef enum dm_audit_format {
+    DM_AUDIT_FORMAT_JSONL = 0, /* JSON object + newline (default).           */
+    DM_AUDIT_FORMAT_CSV   = 1, /* RFC 4180 row; columns documented in api.md */
+    DM_AUDIT_FORMAT_CEF   = 2  /* ArcSight Common Event Format, one line.    */
+} dm_audit_format;
+
+typedef void (*dm_audit_fn)(const dm_result *result, const char *line,
                             void *user_data);
 
 /* Attach a file sink. The file is opened in append mode; its directory
@@ -228,10 +237,23 @@ void dm_engine_set_audit_callback(dm_engine *engine, dm_audit_fn fn,
 /* Detach any sink without closing the engine. */
 void dm_engine_clear_audit(dm_engine *engine);
 
+/* Select the wire format of the attached sink. Returns 0 on success and
+ * -1 for an invalid format or NULL engine. */
+int dm_engine_set_audit_format(dm_engine *engine, dm_audit_format format);
+
+/* Read the format currently selected for the engine's sink. */
+int dm_engine_get_audit_format(const dm_engine *engine,
+                               dm_audit_format *format);
+
 /* Render a result as a single-line JSON audit event into `buf` (NUL
- * terminated). Returns bytes written, or a negative value when buf_size
- * is too small. Exposed so embedders can audit without a sink. */
+ * terminated). Returns bytes written (including the newline), or a
+ * negative value when buf_size is too small. Exposed so embedders can audit
+ * without a sink. */
 int dm_audit_render(const dm_result *result, char *buf, size_t buf_size);
+
+/* Same, in the selected format. `format` is validated. */
+int dm_audit_render_format(const dm_result *result, dm_audit_format format,
+                           char *buf, size_t buf_size);
 
 #ifdef __cplusplus
 }

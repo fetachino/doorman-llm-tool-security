@@ -1,7 +1,11 @@
-/* util.c - UTF-8 validation, matching, time, and allocation helpers.
+/* util.c - UTF-8 validation, matching, time, locking, and allocation helpers.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 
 #include "internal.h"
 
@@ -15,8 +19,78 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+
+struct dm_mutex {
+    CRITICAL_SECTION cs;
+};
+
+dm_mutex *dm_mutex_create(void)
+{
+    dm_mutex *m = (dm_mutex *)dm_malloc(sizeof(*m));
+
+    if (m == NULL) return NULL;
+    InitializeCriticalSection(&m->cs);
+    return m;
+}
+
+void dm_mutex_destroy(dm_mutex *m)
+{
+    if (m == NULL) return;
+    DeleteCriticalSection(&m->cs);
+    dm_free(m);
+}
+
+void dm_mutex_lock(dm_mutex *m)
+{
+    if (m != NULL) EnterCriticalSection(&m->cs);
+}
+
+void dm_mutex_unlock(dm_mutex *m)
+{
+    if (m != NULL) LeaveCriticalSection(&m->cs);
+}
+
 #else
+#include <pthread.h>
 #include <time.h>
+
+struct dm_mutex {
+    pthread_mutex_t mu;
+};
+
+dm_mutex *dm_mutex_create(void)
+{
+    dm_mutex *m = (dm_mutex *)dm_malloc(sizeof(*m));
+    pthread_mutexattr_t attr;
+    int rc;
+
+    if (m == NULL) return NULL;
+    rc = pthread_mutexattr_init(&attr);
+    if (rc != 0) { dm_free(m); return NULL; }
+    rc = pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+    if (rc == 0) rc = pthread_mutex_init(&m->mu, &attr);
+    pthread_mutexattr_destroy(&attr);
+    if (rc != 0) { dm_free(m); return NULL; }
+    return m;
+}
+
+void dm_mutex_destroy(dm_mutex *m)
+{
+    if (m == NULL) return;
+    (void)pthread_mutex_destroy(&m->mu);
+    dm_free(m);
+}
+
+void dm_mutex_lock(dm_mutex *m)
+{
+    if (m != NULL) (void)pthread_mutex_lock(&m->mu);
+}
+
+void dm_mutex_unlock(dm_mutex *m)
+{
+    if (m != NULL) (void)pthread_mutex_unlock(&m->mu);
+}
+
 #endif
 
 /* ------------------------------------------------------------------ */

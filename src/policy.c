@@ -567,7 +567,7 @@ void dm_policy_clear(dm_engine *engine)
     memset(&engine->meta, 0, sizeof(engine->meta));
 }
 
-int dm_engine_load_policy_json(dm_engine *engine, const char *json)
+static int load_policy_json_locked(dm_engine *engine, const char *json)
 {
     cJSON *doc = NULL;
     const cJSON *root, *tools, *rules, *item;
@@ -731,6 +731,17 @@ fail:
     return rc;
 }
 
+int dm_engine_load_policy_json(dm_engine *engine, const char *json)
+{
+    int rc;
+
+    if (engine == NULL || json == NULL) return DM_POLICY_ERR_ARG;
+    dm_mutex_lock(engine->lock);
+    rc = load_policy_json_locked(engine, json);
+    dm_mutex_unlock(engine->lock);
+    return rc;
+}
+
 int dm_engine_load_policy_file(dm_engine *engine, const char *path)
 {
     FILE *f;
@@ -764,7 +775,13 @@ int dm_engine_load_policy_file(dm_engine *engine, const char *path)
 
 int dm_engine_policy_meta(const dm_engine *engine, dm_policy_meta *meta)
 {
-    if (engine == NULL || meta == NULL || !engine->loaded) return -1;
+    if (engine == NULL || meta == NULL) return -1;
+    dm_mutex_lock(engine->lock);
+    if (!engine->loaded) {
+        dm_mutex_unlock(engine->lock);
+        return -1;
+    }
     *meta = engine->meta;
+    dm_mutex_unlock(engine->lock);
     return 0;
 }

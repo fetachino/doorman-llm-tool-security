@@ -72,7 +72,13 @@ typedef struct dm_scan_config {
     unsigned pattern_count;
 } dm_scan_config;
 
+/* Recursive lock; the engine's public API is safe to call from multiple
+ * threads. The lock is recursive so an audit callback may make a
+ * re-entrant call into the same engine without deadlocking. */
+typedef struct dm_mutex dm_mutex;
+
 struct dm_engine {
+    dm_mutex         *lock;             /* owned; protects all fields below */
     dm_policy_meta   meta;
     char            *policy_version;    /* owned */
     dm_tool_policy  *tools;             /* owned array */
@@ -85,12 +91,20 @@ struct dm_engine {
     FILE            *audit_file;
     dm_audit_fn      audit_fn;
     void            *audit_user;
+    dm_audit_format  audit_format;
 
     /* result scratch used to avoid duplicated init code */
     int              loaded;
 };
 
 /* ---- util.c ---- */
+/* Recursive engine lock. dm_mutex_create() returns NULL on allocation or
+ * initialization failure. Lock/unlock are no-ops on a NULL lock. */
+dm_mutex *dm_mutex_create(void);
+void dm_mutex_destroy(dm_mutex *m);
+void dm_mutex_lock(dm_mutex *m);
+void dm_mutex_unlock(dm_mutex *m);
+
 /* Strict UTF-8 validation: returns 1 when [buf, buf+len) is valid UTF-8,
  * 0 otherwise. Rejects overlong encodings, surrogates, and > U+10FFFF. */
 int dm_utf8_valid(const unsigned char *buf, size_t len);

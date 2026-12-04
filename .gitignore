@@ -11,3 +11,9 @@ out/
 *.a
 *.dll
 *.decisions.jsonl
+demo/frames/
+demo/narration.wav
+demo/player-log.txt
+demo/timestamps.txt
+demo/frames-count.json
+demo/*.jpg

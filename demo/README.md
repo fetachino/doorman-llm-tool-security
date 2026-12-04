@@ -1,21 +1,21 @@
 # Demo
 
-`record.py` opens a real PowerShell console that runs the actual
-`doorman.exe` CLI end to end (permitted request, denied unauthorized tool,
-path traversal, malformed request, policy explanation via the audit trail,
-the adversarial/benign evaluation, and the latency benchmark), moves the
-real OS cursor with visible motion, and clicks inside the window once per
-second so the interactions are easy to follow.
+`player.py` opens a self-contained window that runs the real `doorman.exe`
+CLI live, streams its actual output into a terminal-style view, mirrors the
+real OS cursor over the window with visible motion and animated click
+ripples, and captures only its own client rectangle at ~20-30 fps.
 
-Recording captures the demo window rectangle only (Win32 title match +
-`mss`), and frames are then muxed with the narration track in `build.sh`
-(ffmpeg, 30 fps, 1280x720, H.264 + AAC, target 85-89 seconds).
+The recording is deliberately self-contained: nothing outside the player
+window can leak into the video, so it is safe to record on a desktop that
+is being used for other things.
 
-Run:
+Pipeline:
 
-    python demo/record.py 90     # capture window-rect frames
-    bash demo/build.sh           # render narration audio + mux -> doorman-demo.mp4
+    python demo/make_narration.py   # Windows SAPI narration -> narration.wav
+    python demo/player.py 88.5      # run the demo, capture frames
+    bash demo/build.sh              # mux frames + narration -> doorman-demo.mp4
 
-Note: desktop capture records whatever is visible in the demo window's
-rectangle. Close or move unrelated windows (or run on a clean desktop)
-before recording.
+The final video is 1280x720 H.264 + AAC, 88.5 seconds: a permitted request,
+an unauthorized tool, a path traversal, a malformed request failing closed,
+the audit trail with reason codes, the 77-attack / 108-benign evaluation,
+and the latency benchmark.

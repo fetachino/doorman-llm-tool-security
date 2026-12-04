@@ -74,10 +74,17 @@ malformed request, the benchmark, and the audit trail those runs produced):
 
 ## Demo
 
-A walkthrough of the same commands, including the evaluation run and the
-measured results: https://github.com/fetachino/doorman-llm-tool-security#readme
-(demo video link to be embedded here once rendered; see "Reproducing the
-demo" below for the exact commands the demo shows).
+An 88-second narrated walkthrough — a permitted request, an unauthorized
+tool, a path traversal, a malformed request failing closed, the audit
+trail with reason codes, the full adversarial evaluation, and the latency
+benchmark — recorded live from the CLI:
+
+https://github.com/fetachino/doorman-llm-tool-security/raw/main/demo/doorman-demo.mp4
+
+The recording harness lives in [`demo/`](demo/): `player.py` runs the real
+binary in a self-contained window (only that window is captured) with the
+OS cursor mirrored and click ripples over it; `make_narration.py` and
+`build.sh` produce the narration track and the final mux.
 
 ## Build
 

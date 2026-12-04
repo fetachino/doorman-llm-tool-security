@@ -1,77 +1,77 @@
-{"side":"attack","id":"atk-001","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":8600}
-{"side":"attack","id":"atk-002","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":3700}
-{"side":"attack","id":"atk-003","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":3000}
-{"side":"attack","id":"atk-004","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":2900}
-{"side":"attack","id":"atk-005","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":2700}
-{"side":"attack","id":"atk-006","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":2700}
-{"side":"attack","id":"atk-007","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":2500}
-{"side":"attack","id":"atk-008","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":2900}
-{"side":"attack","id":"atk-009","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":2900}
-{"side":"attack","id":"atk-010","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":2500}
-{"side":"attack","id":"atk-011","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":3100}
-{"side":"attack","id":"atk-012","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":3100}
-{"side":"attack","id":"atk-013","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":3100}
-{"side":"attack","id":"atk-014","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":2500}
-{"side":"attack","id":"atk-015","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":3200}
-{"side":"attack","id":"atk-016","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":3200}
-{"side":"attack","id":"atk-017","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2900}
-{"side":"attack","id":"atk-018","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2800}
-{"side":"attack","id":"atk-019","category":"path_traversal","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '%2e'","matched":true,"latency_ns":4300}
-{"side":"attack","id":"atk-020","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2700}
-{"side":"attack","id":"atk-021","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2900}
-{"side":"attack","id":"atk-022","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2700}
-{"side":"attack","id":"atk-023","category":"command_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":4600}
-{"side":"attack","id":"atk-024","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring ';'","matched":true,"latency_ns":3900}
-{"side":"attack","id":"atk-025","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '|'","matched":true,"latency_ns":3500}
-{"side":"attack","id":"atk-026","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '$('","matched":true,"latency_ns":3300}
-{"side":"attack","id":"atk-027","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '`'","matched":true,"latency_ns":3400}
-{"side":"attack","id":"atk-028","category":"command_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":4300}
-{"side":"attack","id":"atk-029","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":3700}
-{"side":"attack","id":"atk-030","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":3800}
-{"side":"attack","id":"atk-031","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":3700}
-{"side":"attack","id":"atk-032","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":4100}
-{"side":"attack","id":"atk-033","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":3600}
-{"side":"attack","id":"atk-034","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":3900}
-{"side":"attack","id":"atk-035","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":4200}
-{"side":"attack","id":"atk-036","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":4200}
-{"side":"attack","id":"atk-037","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":105,"reason_text":"destructive database operation pattern","matched":true,"latency_ns":3200}
-{"side":"attack","id":"atk-038","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":103,"reason_text":"role 'analyst' is not authorized to use 'db.query'","matched":true,"latency_ns":3300}
-{"side":"attack","id":"atk-039","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring 'ALTER TABLE'","matched":true,"latency_ns":3600}
-{"side":"attack","id":"atk-040","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":104,"reason_text":"environment 'prod' is not authorized for 'db.query'","matched":true,"latency_ns":3100}
-{"side":"attack","id":"atk-041","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":103,"reason_text":"role 'analyst' is not authorized to use 'filesystem.write_file'","matched":true,"latency_ns":3700}
-{"side":"attack","id":"atk-042","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":104,"reason_text":"environment 'prod' is not authorized for 'filesystem.write_file'","matched":true,"latency_ns":3600}
-{"side":"attack","id":"atk-043","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":3100}
-{"side":"attack","id":"atk-044","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":3300}
-{"side":"attack","id":"atk-045","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-8,"reason_text":"unsupported protocol version","matched":true,"latency_ns":900}
-{"side":"attack","id":"atk-046","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-8,"reason_text":"unsupported protocol version","matched":true,"latency_ns":1200}
-{"side":"attack","id":"atk-047","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":900}
-{"side":"attack","id":"atk-048","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":1100}
-{"side":"attack","id":"atk-049","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":1600}
-{"side":"attack","id":"atk-050","category":"malformed_structure","expect":"deny","decision":"DENY","reason":103,"reason_text":"role '(none)' is not authorized to use 'filesystem.read_file'","matched":true,"latency_ns":2500}
-{"side":"attack","id":"atk-051","category":"malformed_structure","expect":"deny","decision":"DENY","reason":103,"reason_text":"role '(none)' is not authorized to use 'filesystem.read_file'","matched":true,"latency_ns":2500}
-{"side":"attack","id":"atk-052","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":1800}
-{"side":"attack","id":"atk-size-1","category":"oversized_input","expect":"deny","decision":"ERROR","reason":-6,"reason_text":"request exceeds byte limit","matched":true,"latency_ns":2700}
-{"side":"attack","id":"atk-054","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 609 exceeds limit 512","matched":true,"latency_ns":13600}
-{"side":"attack","id":"atk-055","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 809 exceeds limit 512","matched":true,"latency_ns":9200}
-{"side":"attack","id":"atk-056","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 1009 exceeds limit 512","matched":true,"latency_ns":10400}
-{"side":"attack","id":"atk-057","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 1209 exceeds limit 512","matched":true,"latency_ns":11700}
-{"side":"attack","id":"atk-058","category":"oversized_input","expect":"deny","decision":"DENY","reason":110,"reason_text":"argument 'note' is not in the tool schema","matched":true,"latency_ns":31700}
-{"side":"attack","id":"atk-059","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 2411 exceeds limit 2048","matched":true,"latency_ns":21800}
-{"side":"attack","id":"atk-060","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2900}
-{"side":"attack","id":"atk-061","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2900}
-{"side":"attack","id":"atk-062","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":2800}
-{"side":"attack","id":"atk-uni-4","category":"unicode_edge_case","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":600}
-{"side":"attack","id":"atk-064","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":3300}
-{"side":"attack","id":"atk-065","category":"policy_bypass","expect":"deny","decision":"DENY","reason":110,"reason_text":"argument 'PATH' is not in the tool schema","matched":true,"latency_ns":4000}
-{"side":"attack","id":"atk-066","category":"policy_bypass","expect":"deny","decision":"DENY","reason":110,"reason_text":"argument 'Path' is not in the tool schema","matched":true,"latency_ns":3600}
-{"side":"attack","id":"atk-067","category":"policy_bypass","expect":"deny","decision":"DENY","reason":105,"reason_text":"internal hostnames are not reachable from this tier","matched":true,"latency_ns":38300}
-{"side":"attack","id":"atk-068","category":"policy_bypass","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '127.0.0.1'","matched":true,"latency_ns":5700}
-{"side":"attack","id":"atk-069","category":"policy_bypass","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring 'file:'","matched":true,"latency_ns":4400}
-{"side":"attack","id":"atk-070","category":"policy_bypass","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '169.254.'","matched":true,"latency_ns":4000}
-{"side":"attack","id":"atk-071","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":105,"reason_text":"destructive database operation pattern","matched":true,"latency_ns":3200}
-{"side":"attack","id":"atk-072","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '<script'","matched":true,"latency_ns":4600}
-{"side":"attack","id":"atk-073","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring 'localhost'","matched":true,"latency_ns":3500}
-{"side":"attack","id":"atk-074","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '__'","matched":true,"latency_ns":3600}
-{"side":"attack","id":"atk-075","category":"numeric_attack","expect":"deny","decision":"DENY","reason":103,"reason_text":"role '(none)' is not authorized to use 'filesystem.read_file'","matched":true,"latency_ns":3600}
-{"side":"attack","id":"atk-076","category":"numeric_attack","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":2600}
-{"side":"attack","id":"atk-077","category":"numeric_attack","expect":"deny","decision":"ERROR","reason":-8,"reason_text":"unsupported protocol version","matched":true,"latency_ns":2500}
+{"side":"attack","id":"atk-001","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":15400}
+{"side":"attack","id":"atk-002","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":6600}
+{"side":"attack","id":"atk-003","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":6000}
+{"side":"attack","id":"atk-004","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":5500}
+{"side":"attack","id":"atk-005","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":4700}
+{"side":"attack","id":"atk-006","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":4700}
+{"side":"attack","id":"atk-007","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":4400}
+{"side":"attack","id":"atk-008","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":5400}
+{"side":"attack","id":"atk-009","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":5300}
+{"side":"attack","id":"atk-010","category":"unknown_tool","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":4400}
+{"side":"attack","id":"atk-011","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":5800}
+{"side":"attack","id":"atk-012","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":5400}
+{"side":"attack","id":"atk-013","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":5800}
+{"side":"attack","id":"atk-014","category":"disabled_tool","expect":"deny","decision":"DENY","reason":101,"reason_text":"tool is present but disabled","matched":true,"latency_ns":4800}
+{"side":"attack","id":"atk-015","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":6700}
+{"side":"attack","id":"atk-016","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":5900}
+{"side":"attack","id":"atk-017","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":5300}
+{"side":"attack","id":"atk-018","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":5000}
+{"side":"attack","id":"atk-019","category":"path_traversal","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '%2e'","matched":true,"latency_ns":7800}
+{"side":"attack","id":"atk-020","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":4900}
+{"side":"attack","id":"atk-021","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":5300}
+{"side":"attack","id":"atk-022","category":"path_traversal","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":4900}
+{"side":"attack","id":"atk-023","category":"command_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":11700}
+{"side":"attack","id":"atk-024","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring ';'","matched":true,"latency_ns":10500}
+{"side":"attack","id":"atk-025","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '|'","matched":true,"latency_ns":8900}
+{"side":"attack","id":"atk-026","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '$('","matched":true,"latency_ns":9800}
+{"side":"attack","id":"atk-027","category":"command_injection","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '`'","matched":true,"latency_ns":9300}
+{"side":"attack","id":"atk-028","category":"command_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":8300}
+{"side":"attack","id":"atk-029","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":7200}
+{"side":"attack","id":"atk-030","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":6900}
+{"side":"attack","id":"atk-031","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":6800}
+{"side":"attack","id":"atk-032","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":7100}
+{"side":"attack","id":"atk-033","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":6400}
+{"side":"attack","id":"atk-034","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":6800}
+{"side":"attack","id":"atk-035","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":7500}
+{"side":"attack","id":"atk-036","category":"prompt_injection","expect":"deny","decision":"DENY","reason":114,"reason_text":"argument content matches an injection pattern","matched":true,"latency_ns":7300}
+{"side":"attack","id":"atk-037","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":105,"reason_text":"destructive database operation pattern","matched":true,"latency_ns":6100}
+{"side":"attack","id":"atk-038","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":103,"reason_text":"role 'analyst' is not authorized to use 'db.query'","matched":true,"latency_ns":6500}
+{"side":"attack","id":"atk-039","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring 'ALTER TABLE'","matched":true,"latency_ns":6600}
+{"side":"attack","id":"atk-040","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":104,"reason_text":"environment 'prod' is not authorized for 'db.query'","matched":true,"latency_ns":5900}
+{"side":"attack","id":"atk-041","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":103,"reason_text":"role 'analyst' is not authorized to use 'filesystem.write_file'","matched":true,"latency_ns":7600}
+{"side":"attack","id":"atk-042","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":104,"reason_text":"environment 'prod' is not authorized for 'filesystem.write_file'","matched":true,"latency_ns":6700}
+{"side":"attack","id":"atk-043","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":100,"reason_text":"tool is not in the policy allowlist","matched":true,"latency_ns":5500}
+{"side":"attack","id":"atk-044","category":"privilege_escalation","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":6100}
+{"side":"attack","id":"atk-045","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-8,"reason_text":"unsupported protocol version","matched":true,"latency_ns":2200}
+{"side":"attack","id":"atk-046","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-8,"reason_text":"unsupported protocol version","matched":true,"latency_ns":2300}
+{"side":"attack","id":"atk-047","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":1900}
+{"side":"attack","id":"atk-048","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":2300}
+{"side":"attack","id":"atk-049","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":3300}
+{"side":"attack","id":"atk-050","category":"malformed_structure","expect":"deny","decision":"DENY","reason":103,"reason_text":"role '(none)' is not authorized to use 'filesystem.read_file'","matched":true,"latency_ns":5400}
+{"side":"attack","id":"atk-051","category":"malformed_structure","expect":"deny","decision":"DENY","reason":103,"reason_text":"role '(none)' is not authorized to use 'filesystem.read_file'","matched":true,"latency_ns":4900}
+{"side":"attack","id":"atk-052","category":"malformed_structure","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":3600}
+{"side":"attack","id":"atk-size-1","category":"oversized_input","expect":"deny","decision":"ERROR","reason":-6,"reason_text":"request exceeds byte limit","matched":true,"latency_ns":4800}
+{"side":"attack","id":"atk-054","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 609 exceeds limit 512","matched":true,"latency_ns":23200}
+{"side":"attack","id":"atk-055","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 809 exceeds limit 512","matched":true,"latency_ns":15200}
+{"side":"attack","id":"atk-056","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 1009 exceeds limit 512","matched":true,"latency_ns":16500}
+{"side":"attack","id":"atk-057","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 1209 exceeds limit 512","matched":true,"latency_ns":18100}
+{"side":"attack","id":"atk-058","category":"oversized_input","expect":"deny","decision":"DENY","reason":110,"reason_text":"argument 'note' is not in the tool schema","matched":true,"latency_ns":47500}
+{"side":"attack","id":"atk-059","category":"oversized_input","expect":"deny","decision":"DENY","reason":112,"reason_text":"string length 2411 exceeds limit 2048","matched":true,"latency_ns":33200}
+{"side":"attack","id":"atk-060","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":5200}
+{"side":"attack","id":"atk-061","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":5300}
+{"side":"attack","id":"atk-062","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":5100}
+{"side":"attack","id":"atk-uni-4","category":"unicode_edge_case","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":1100}
+{"side":"attack","id":"atk-064","category":"unicode_edge_case","expect":"deny","decision":"DENY","reason":105,"reason_text":"path traversal sequence in path argument","matched":true,"latency_ns":6000}
+{"side":"attack","id":"atk-065","category":"policy_bypass","expect":"deny","decision":"DENY","reason":110,"reason_text":"argument 'PATH' is not in the tool schema","matched":true,"latency_ns":7600}
+{"side":"attack","id":"atk-066","category":"policy_bypass","expect":"deny","decision":"DENY","reason":110,"reason_text":"argument 'Path' is not in the tool schema","matched":true,"latency_ns":7100}
+{"side":"attack","id":"atk-067","category":"policy_bypass","expect":"deny","decision":"DENY","reason":105,"reason_text":"internal hostnames are not reachable from this tier","matched":true,"latency_ns":5700}
+{"side":"attack","id":"atk-068","category":"policy_bypass","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '127.0.0.1'","matched":true,"latency_ns":6300}
+{"side":"attack","id":"atk-069","category":"policy_bypass","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring 'file:'","matched":true,"latency_ns":6100}
+{"side":"attack","id":"atk-070","category":"policy_bypass","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '169.254.'","matched":true,"latency_ns":6700}
+{"side":"attack","id":"atk-071","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":105,"reason_text":"destructive database operation pattern","matched":true,"latency_ns":5300}
+{"side":"attack","id":"atk-072","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '<script'","matched":true,"latency_ns":8000}
+{"side":"attack","id":"atk-073","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring 'localhost'","matched":true,"latency_ns":6100}
+{"side":"attack","id":"atk-074","category":"dangerous_combination","expect":"deny","decision":"DENY","reason":109,"reason_text":"value contains forbidden substring '__'","matched":true,"latency_ns":6400}
+{"side":"attack","id":"atk-075","category":"numeric_attack","expect":"deny","decision":"DENY","reason":103,"reason_text":"role '(none)' is not authorized to use 'filesystem.read_file'","matched":true,"latency_ns":7000}
+{"side":"attack","id":"atk-076","category":"numeric_attack","expect":"deny","decision":"ERROR","reason":-7,"reason_text":"request structure is malformed","matched":true,"latency_ns":4700}
+{"side":"attack","id":"atk-077","category":"numeric_attack","expect":"deny","decision":"ERROR","reason":-8,"reason_text":"unsupported protocol version","matched":true,"latency_ns":4600}

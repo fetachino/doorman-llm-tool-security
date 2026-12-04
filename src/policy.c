@@ -654,6 +654,19 @@ int dm_engine_load_policy_json(dm_engine *engine, const char *json)
         }
     }
 
+    /* Duplicate tool names are rejected: lookup is by first match, and a
+     * duplicate would let a later (possibly broader) entry shadow the
+     * intended definition. */
+    for (i = 0; i < n_tools; i++) {
+        unsigned j;
+        for (j = (unsigned)(i + 1); j < n_tools; j++) {
+            if (strcmp(new_tools[i].name, new_tools[j].name) == 0) {
+                rc = DM_POLICY_ERR_TOOL_ENTRY;
+                goto fail_tools;
+            }
+        }
+    }
+
     /* deny_rules: optional array */
     rules = cJSON_GetObjectItemCaseSensitive(root, "deny_rules");
     if (rules != NULL && !cJSON_IsNull(rules)) {
@@ -710,6 +723,9 @@ int dm_engine_load_policy_json(dm_engine *engine, const char *json)
         return DM_POLICY_ERR_NONE;
     }
 
+fail_tools:
+    for (i = 0; i < n_tools; i++) tool_policy_clear(&new_tools[i]);
+    dm_free(new_tools);
 fail:
     cJSON_Delete(doc);
     return rc;

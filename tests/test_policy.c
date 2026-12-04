@@ -108,6 +108,19 @@ DMTEST_TEST(policy_rejects_invalid_documents)
     dm_engine_destroy(e);
 }
 
+DMTEST_TEST(policy_rejects_duplicate_tool_names)
+{
+    dm_engine *e = dm_engine_create();
+
+    /* first-match lookup would let the later entry shadow the first */
+    DMTEST_CHECK_EQ_INT(dm_engine_load_policy_json(e,
+        "{\"policy_version\":\"1\",\"tools\":["
+        "{\"name\":\"t\",\"roles\":[\"nobody\"]},"
+        "{\"name\":\"t\",\"roles\":[]}]}"
+    ), DM_POLICY_ERR_TOOL_ENTRY);
+    dm_engine_destroy(e);
+}
+
 DMTEST_TEST(policy_accepts_valid_extras)
 {
     dm_engine *e = dm_engine_create();
@@ -205,6 +218,7 @@ int main(void)
 {
     DMTEST_RUN(policy_load_minimal);
     DMTEST_RUN(policy_rejects_invalid_documents);
+    DMTEST_RUN(policy_rejects_duplicate_tool_names);
     DMTEST_RUN(policy_accepts_valid_extras);
     DMTEST_RUN(policy_atomic_replace);
     DMTEST_RUN(policy_not_loaded_fails_closed);

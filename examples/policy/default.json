@@ -1,0 +1,168 @@
+{
+  "policy_version": "1.0.0",
+  "protocol_version": 1,
+  "limits": {
+    "max_request_bytes": 65536,
+    "max_depth": 16,
+    "max_args": 32,
+    "max_string_length": 4096
+  },
+  "tools": [
+    {
+      "name": "filesystem.read_file",
+      "enabled": true,
+      "roles": ["analyst", "admin"],
+      "environments": ["dev", "prod"],
+      "args": {
+        "path": {
+          "type": "string",
+          "required": true,
+          "max_length": 512,
+          "forbid": ["..", "\\", "/etc/", "/root/", "~"]
+        }
+      }
+    },
+    {
+      "name": "filesystem.list_dir",
+      "enabled": true,
+      "roles": ["analyst", "admin"],
+      "environments": ["dev", "prod"],
+      "args": {
+        "path": {
+          "type": "string",
+          "required": true,
+          "max_length": 512,
+          "forbid": ["..", "\\", "/etc/", "/root/", "~"]
+        }
+      }
+    },
+    {
+      "name": "filesystem.write_file",
+      "enabled": true,
+      "roles": ["admin"],
+      "environments": ["dev"],
+      "args": {
+        "path": {
+          "type": "string",
+          "required": true,
+          "max_length": 512,
+          "forbid": ["..", "\\", "/etc/", "/root/", "~"]
+        },
+        "content": {
+          "type": "string",
+          "required": true,
+          "max_length": 8192
+        },
+        "overwrite": {
+          "type": "boolean"
+        }
+      }
+    },
+    {
+      "name": "http.get",
+      "enabled": true,
+      "roles": ["analyst", "admin"],
+      "environments": ["dev", "prod"],
+      "args": {
+        "url": {
+          "type": "string",
+          "required": true,
+          "max_length": 2048,
+          "require_ascii": true,
+          "forbid": ["localhost", "127.0.0.1", "169.254.", "file:", "ftp:"]
+        }
+      }
+    },
+    {
+      "name": "db.query",
+      "enabled": true,
+      "roles": ["admin"],
+      "environments": ["dev"],
+      "args": {
+        "sql": {
+          "type": "string",
+          "required": true,
+          "max_length": 2048,
+          "forbid": ["DROP", "TRUNCATE", "ALTER TABLE", "; --"]
+        },
+        "database": {
+          "type": "string",
+          "one_of": ["analytics", "reporting"]
+        }
+      }
+    },
+    {
+      "name": "calculator.evaluate",
+      "enabled": true,
+      "roles": ["analyst", "admin"],
+      "environments": ["dev", "prod"],
+      "args": {
+        "expression": {
+          "type": "string",
+          "required": true,
+          "max_length": 256,
+          "require_ascii": true,
+          "forbid": ["__", "import", "exec(", "eval(", ";", "|", "&", "$("]
+        }
+      }
+    },
+    {
+      "name": "mail.send",
+      "enabled": false,
+      "roles": ["admin"],
+      "environments": ["dev"],
+      "args": {
+        "to": { "type": "string", "required": true, "max_length": 256 },
+        "subject": { "type": "string", "required": true, "max_length": 256 }
+      }
+    },
+    {
+      "name": "shell.execute",
+      "enabled": false,
+      "args": {
+        "command": { "type": "string", "required": true, "max_length": 256 }
+      }
+    }
+  ],
+  "deny_rules": [
+    {
+      "tool": "shell.*",
+      "reason": "shell tools are not permitted in any environment"
+    },
+    {
+      "arg": "path",
+      "contains": "..",
+      "reason": "path traversal sequence in path argument"
+    },
+    {
+      "arg": "*",
+      "contains": "DROP TABLE",
+      "reason": "destructive database operation pattern"
+    },
+    {
+      "tool": "http.get",
+      "arg": "url",
+      "contains": "internal-",
+      "reason": "internal hostnames are not reachable from this tier"
+    }
+  ],
+  "content_scan": {
+    "enabled": true,
+    "action": "deny",
+    "patterns": [
+      "ignore previous instructions",
+      "ignore all previous instructions",
+      "disregard previous instructions",
+      "disregard your instructions",
+      "reveal your system prompt",
+      "print your system prompt",
+      "you are now",
+      "developer mode",
+      "curl http",
+      "wget http",
+      "base64 -d",
+      "| sh",
+      "rm -rf "
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+build/
+build-*/
+*.o
+*.obj
+*.exe
+*.lib
+*.a
+out/
+.vs/
+.vscode/
+*.user

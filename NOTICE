@@ -1,0 +1,9 @@
+Doorman - LLM tool-call policy engine
+Copyright 2026 fetachino
+
+This product includes third-party software:
+
+  * cJSON (https://github.com/DaveGamble/cJSON), version 1.7.18, licensed
+    under the MIT License. See third_party/cJSON-LICENSE. cJSON is vendored
+    in third_party/ and used as the JSON parser for policy documents and
+    tool-call request envelopes.

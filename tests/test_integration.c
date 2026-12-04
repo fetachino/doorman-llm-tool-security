@@ -11,12 +11,28 @@
 #include "internal.h"
 #include "cJSON.h"
 
-#include <direct.h>
-#include <io.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
+#define DM_POPEN _popen
+#define DM_PCLOSE _pclose
+#define DM_MKDIR(path) _mkdir(path)
+#define DM_UNLINK(path) _unlink(path)
+#else
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#define DM_POPEN popen
+#define DM_PCLOSE pclose
+#define DM_MKDIR(path) mkdir((path), 0700)
+#define DM_UNLINK(path) unlink(path)
+#endif
 
 static char policy_path[512];
 static char requests_dir[512];
@@ -33,16 +49,24 @@ static int run_cli(char *out, size_t out_size, const char *fmt, ...)
     va_start(ap, fmt);
     vsnprintf(inner, sizeof(inner), fmt, ap);
     va_end(ap);
+#ifdef _WIN32
     /* _popen runs the string under "cmd /c", which strips the first and
      * last quote of the command line; wrap once more so quoted executable
      * paths survive. */
     snprintf(cmd, sizeof(cmd), "\"%s\"", inner);
+#else
+    snprintf(cmd, sizeof(cmd), "%s", inner);
+#endif
 
-    FILE *f = _popen(cmd, "r");
+    FILE *f = DM_POPEN(cmd, "r");
     if (f == NULL) return -1;
     size_t n = fread(out, 1, out_size - 1, f);
     out[n] = '\0';
-    int rc = _pclose(f);
+    int rc = DM_PCLOSE(f);
+#ifndef _WIN32
+    if (rc != -1 && WIFEXITED(rc)) rc = WEXITSTATUS(rc);
+    else rc = -1;
+#endif
     return rc;
 }
 
@@ -126,7 +150,7 @@ DMTEST_TEST(integration_audit_file)
     int saw_allow = 0, saw_deny = 0;
 
     snprintf(audit, sizeof(audit), "%.900s/audit.jsonl", tmpdir);
-    _unlink(audit);
+    DM_UNLINK(audit);
     rc = run_cli(out, sizeof(out),
         "\"%s\" check \"%s/allow_read.json\" --policy \"%s\" --audit \"%s\"",
         cli_path, requests_dir, policy_path, audit);
@@ -160,6 +184,60 @@ DMTEST_TEST(integration_audit_file)
     DMTEST_CHECK(saw_deny);
 }
 
+DMTEST_TEST(integration_audit_formats)
+{
+    char audit[1024];
+    char out[4096];
+    char line[2048];
+    FILE *f;
+    int rc, n;
+
+    snprintf(audit, sizeof(audit), "%.900s/audit.csv", tmpdir);
+    DM_UNLINK(audit);
+    rc = run_cli(out, sizeof(out),
+        "\"%s\" check \"%s/allow_read.json\" --policy \"%s\" "
+        "--audit \"%s\" --audit-format csv",
+        cli_path, requests_dir, policy_path, audit);
+    DMTEST_CHECK_EQ_INT(rc, 0);
+    f = fopen(audit, "rb");
+    DMTEST_CHECK(f != NULL);
+    if (f) {
+        n = (int)fread(line, 1, sizeof(line) - 1, f);
+        line[n] = '\0';
+        fclose(f);
+        DMTEST_CHECK(n > 0);
+        DMTEST_CHECK(line[0] == '\0' || line[0] != '{');
+        DMTEST_CHECK(strstr(line, ",tool_call_decision,") != NULL);
+        DMTEST_CHECK(strstr(line, ",ALLOW,") != NULL);
+        DMTEST_CHECK(line[n - 1] == '\n');
+    }
+
+    snprintf(audit, sizeof(audit), "%.900s/audit.cef", tmpdir);
+    DM_UNLINK(audit);
+    rc = run_cli(out, sizeof(out),
+        "\"%s\" check \"%s/deny_traversal.json\" --policy \"%s\" "
+        "--audit \"%s\" --audit-format cef",
+        cli_path, requests_dir, policy_path, audit);
+    DMTEST_CHECK_EQ_INT(rc, 1);
+    f = fopen(audit, "rb");
+    DMTEST_CHECK(f != NULL);
+    if (f) {
+        n = (int)fread(line, 1, sizeof(line) - 1, f);
+        line[n] = '\0';
+        fclose(f);
+        DMTEST_CHECK(n > 0);
+        DMTEST_CHECK(strncmp(line, "CEF:0|Doorman|doorman|1.0.0|", 28) == 0);
+        DMTEST_CHECK(strstr(line, "externalId=") != NULL);
+        DMTEST_CHECK(line[n - 1] == '\n');
+    }
+
+    rc = run_cli(out, sizeof(out),
+        "\"%s\" check \"%s/allow_read.json\" --policy \"%s\" "
+        "--audit-format bogus",
+        cli_path, requests_dir, policy_path);
+    DMTEST_CHECK_EQ_INT(rc, 2);
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 4) {
@@ -170,7 +248,7 @@ int main(int argc, char **argv)
     dm_strlcpy(policy_path, argv[2], sizeof(policy_path));
     dm_strlcpy(requests_dir, argv[3], sizeof(requests_dir));
     snprintf(tmpdir, sizeof(tmpdir), "it-tmp");
-    _mkdir(tmpdir);
+    DM_MKDIR(tmpdir);
 
     DMTEST_RUN(integration_policy_validate);
     DMTEST_RUN(integration_check_allow);
@@ -179,5 +257,6 @@ int main(int argc, char **argv)
     DMTEST_RUN(integration_check_error_malformed);
     DMTEST_RUN(integration_check_missing_policy);
     DMTEST_RUN(integration_audit_file);
+    DMTEST_RUN(integration_audit_formats);
     DMTEST_SUMMARY();
 }

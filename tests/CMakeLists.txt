@@ -34,6 +34,8 @@ dm_add_test(test_parser)
 dm_add_test(test_policy)
 dm_add_test(test_schema)
 dm_add_test(test_engine)
+dm_add_test(test_thread)
+target_link_libraries(test_thread PRIVATE Threads::Threads)
 
 # Integration: exercises the CLI binary and the shipped example policy.
 if(DOORMAN_BUILD_CLI)
@@ -71,6 +73,26 @@ if(DOORMAN_SANITIZER_DLL_DIR)
     set_property(TEST test_corpus PROPERTY ENVIRONMENT "${DOORMAN_TEST_ENV}")
 endif()
 
+# Randomized corpus: seeded adversarial generation replayed through the
+# same harness, so the suite is not limited to the static regression set.
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    foreach(seed 1 42 2026)
+        add_test(NAME test_random_corpus_${seed}
+            COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/test_random_corpus.py
+                $<TARGET_FILE:test_corpus>
+                ${CMAKE_CURRENT_SOURCE_DIR}/../examples/policy/default.json
+                ${CMAKE_CURRENT_SOURCE_DIR}/../evaluation/randomized_corpus.py
+                ${CMAKE_CURRENT_BINARY_DIR}/randomized
+                ${seed})
+        if(DOORMAN_SANITIZER_DLL_DIR)
+            set_property(TEST test_random_corpus_${seed} PROPERTY ENVIRONMENT
+                "${DOORMAN_TEST_ENV}")
+        endif()
+    endforeach()
+endif()
+
 # Fuzzing. The libFuzzer harness is built only when the toolchain supports
 # -fsanitize=fuzzer (Clang). The standalone mutation fuzzer runs anywhere
 # and is part of the default test suite.
@@ -93,9 +115,21 @@ if(DOORMAN_ENABLE_FUZZ)
     target_include_directories(fuzz_libfuzzer PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/../third_party
         ${CMAKE_CURRENT_SOURCE_DIR}/../src)
-    target_compile_options(fuzz_libfuzzer PRIVATE
-        -fsanitize=fuzzer ${DOORMAN_STRICT_FLAGS})
-    target_link_options(fuzz_libfuzzer PRIVATE -fsanitize=fuzzer)
+    target_compile_options(fuzz_libfuzzer PRIVATE ${DOORMAN_STRICT_FLAGS})
+    if(DOORMAN_HAVE_LIBFUZZER)
+        target_compile_options(fuzz_libfuzzer PRIVATE -fsanitize=fuzzer)
+        target_link_options(fuzz_libfuzzer PRIVATE -fsanitize=fuzzer)
+    else()
+        # No libFuzzer runtime: the harness provides its own deterministic
+        # mutation driver so the target and its test still build and run
+        # everywhere, including llvm-mingw on Windows.
+        target_compile_definitions(fuzz_libfuzzer PRIVATE
+            DOORMAN_FUZZ_STANDALONE)
+    endif()
     add_test(NAME fuzz_libfuzzer COMMAND fuzz_libfuzzer -runs=20000
         -max_len=4096)
+    if(DOORMAN_SANITIZER_DLL_DIR)
+        set_property(TEST fuzz_libfuzzer PROPERTY ENVIRONMENT
+            "${DOORMAN_TEST_ENV}")
+    endif()
 endif()

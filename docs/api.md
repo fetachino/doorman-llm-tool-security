@@ -1,6 +1,6 @@
 # Integration API
 
-Doorman ships one shared library (`doorman`) with a single public header,
+Doorman ships one library target (`doorman`) with a single public header,
 `include/doorman/doorman.h`. Everything else is internal.
 
 ## Lifecycle
@@ -28,7 +28,7 @@ loaded policy or a version/decision mismatch. Each caller still owns its
 `dm_result` storage; do not share one result object between threads.
 
 Separate engines are independent. The serialized lock bounds throughput of
-one engine (≈192k decisions/s on the reference machine); use one engine per
+one engine (≈200k decisions/s on the reference machine); use one engine per
 worker when you need to scale across cores.
 
 ## Deciding requests
@@ -105,11 +105,12 @@ Event fields: `ts_ms`, `event` (`"tool_call_decision"`), `decision`,
 `latency_ns`, `input_bytes`, `scan_signal`.
 
 - **JSONL** emits those fields as one JSON object plus `\n`.
-- **CSV** emits the RFC 4180 row
+- **CSV** emits the RFC 4180-style row
   `ts_ms,event,decision,reason,reason_text,request_id,tool,policy_version,latency_ns,input_bytes,scan_signal`
-  with doubled quotes, quoted fields when needed, and CRLF terminators.
-- **CEF** emits `CEF:0|Doorman|doorman|1.0.0|tool_call_decision|...|...`
-  with escaped extension values and `externalId` set to the request id.
+  with doubled quotes, quoted fields when needed, and LF row terminators.
+- **CEF** emits `CEF:0|Doorman|doorman|1.0.0|<reason>|<reason text>|<severity>|...`
+  with escaped extension values and `externalId` set to the request id. The CEF
+  signature ID is the numeric reason code; the name is the reason text.
 
 The format can be changed at runtime; the setter validates the enum and
 returns `-1` for an unknown value. Exactly one sink may be active; attaching

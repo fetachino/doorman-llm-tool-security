@@ -69,7 +69,8 @@ reason codes:
 
 - the request either matches a policy written by an operator, or it does not run;
 - malformed, oversized, non-UTF-8, deeply nested, and unknown input fails closed;
-- every decision has a numeric reason, a request id, and a policy version;
+- every decision has a numeric reason; parsed requests carry a request id,
+  and decisions record the active policy version when one is loaded;
 - decisions are reproducible: same request + same policy = same answer;
 - one engine may be shared across threads, and policy reloads are atomic;
 - audit events are structured output, not free-form log lines.

@@ -643,11 +643,7 @@ static int load_policy_json_locked(dm_engine *engine, const char *json)
         i = 0;
         cJSON_ArrayForEach(item, tools) {
             if (!load_tool(item, &new_tools[i], &is_alloc_err)) {
-                unsigned k;
-                for (k = 0; k <= i; k++) tool_policy_clear(&new_tools[k]);
-                dm_free(new_tools);
                 rc = is_alloc_err ? DM_POLICY_ERR_ALLOC : DM_POLICY_ERR_TOOL_ENTRY;
-                new_tools = NULL;
                 goto fail;
             }
             i++;
@@ -662,7 +658,7 @@ static int load_policy_json_locked(dm_engine *engine, const char *json)
         for (j = (unsigned)(i + 1); j < n_tools; j++) {
             if (strcmp(new_tools[i].name, new_tools[j].name) == 0) {
                 rc = DM_POLICY_ERR_TOOL_ENTRY;
-                goto fail_tools;
+                goto fail;
             }
         }
     }
@@ -681,11 +677,7 @@ static int load_policy_json_locked(dm_engine *engine, const char *json)
         i = 0;
         cJSON_ArrayForEach(item, rules) {
             if (!load_rule(item, &new_rules[i], &is_alloc_err)) {
-                unsigned k;
-                for (k = 0; k <= i; k++) rule_clear(&new_rules[k]);
-                dm_free(new_rules);
                 rc = is_alloc_err ? DM_POLICY_ERR_ALLOC : DM_POLICY_ERR_RULE_ENTRY;
-                new_rules = NULL;
                 goto fail;
             }
             i++;
@@ -723,10 +715,19 @@ static int load_policy_json_locked(dm_engine *engine, const char *json)
         return DM_POLICY_ERR_NONE;
     }
 
-fail_tools:
-    for (i = 0; i < n_tools; i++) tool_policy_clear(&new_tools[i]);
-    dm_free(new_tools);
 fail:
+    /* Free everything allocated for the candidate policy. The commit
+     * path returns before this label, so ownership has already moved to
+     * the engine and these pointers are still local here. */
+    if (new_tools != NULL) {
+        for (i = 0; i < n_tools; i++) tool_policy_clear(&new_tools[i]);
+        dm_free(new_tools);
+    }
+    if (new_rules != NULL) {
+        for (i = 0; i < n_rules; i++) rule_clear(&new_rules[i]);
+        dm_free(new_rules);
+    }
+    dm_free(new_version);
     cJSON_Delete(doc);
     return rc;
 }
